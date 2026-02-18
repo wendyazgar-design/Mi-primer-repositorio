@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Institutional Portfolio Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1313ec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101022",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glow-green {
+            text-shadow: 0 0 12px rgba(11, 218, 104, 0.4);
+        }
+        .glow-primary {
+            box-shadow: 0 0 20px rgba(19, 19, 236, 0.2);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #282839;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
+<div class="relative flex h-full min-h-screen w-full flex-col overflow-x-hidden">
+<!-- Header / TopNavBar -->
+<header class="flex items-center justify-between border-b border-solid border-primary/20 bg-background-dark/80 backdrop-blur-md sticky top-0 z-50 px-8 py-3">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-white">
+<div class="bg-primary p-1.5 rounded-lg">
+<span class="material-symbols-outlined text-white text-2xl">account_balance_wallet</span>
+</div>
+<h2 class="text-xl font-bold leading-tight tracking-tight">Institutional Terminal</h2>
+</div>
+<div class="h-6 w-px bg-primary/20"></div>
+<div class="hidden lg:flex items-center gap-6">
+<a class="text-white text-sm font-medium border-b-2 border-primary pb-1" href="#">Dashboard</a>
+<a class="text-slate-400 hover:text-white text-sm font-medium transition-colors" href="#">Portfolio</a>
+<a class="text-slate-400 hover:text-white text-sm font-medium transition-colors" href="#">Yield</a>
+<a class="text-slate-400 hover:text-white text-sm font-medium transition-colors" href="#">History</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex bg-[#282839]/50 rounded-lg px-3 py-1.5 items-center gap-2 border border-primary/10">
+<span class="material-symbols-outlined text-sm text-green-400">fiber_manual_record</span>
+<span class="text-xs font-bold text-slate-300">MAINNET ACTIVE</span>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-[#282839] text-white hover:bg-primary/40 transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-[#282839] text-white hover:bg-primary/40 transition-all">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<div class="flex items-center gap-3 pl-2">
+<div class="text-right hidden sm:block">
+<p class="text-xs font-bold text-white leading-none">Institutional Fund A</p>
+<p class="text-[10px] text-slate-400 leading-none mt-1">ID: 882-X90</p>
+</div>
+<div class="bg-primary/20 p-0.5 rounded-full border border-primary">
+<img class="size-9 rounded-full object-cover" data-alt="User profile avatar icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj16L3S-ulr_izhKv4FD-du5_HybTfZI246oZzwbja7RRVprQHuohtJwzp9DVl1bqNXfd227PEyUpIQGp-ru2J0PvGPKKb9CJ_iMjhaWZv3_YEpyucNZ3lpW7L0ZymO4GOqeVDTlnq7tNKgsRdtfL__1GUNEpmhu0WmKgnU0f-ghh-K7dlrmgbC1r2TCK7jXtGHu0E134fNJlHNoMwWO6qZADwZIiKqGRBUb4a4OOtn4_86s58OjTtrtVZLiNiwIJ4nlOdJp1rkxnG"/>
+</div>
+</div>
+</div>
+</header>
+<main class="flex flex-1 p-8 gap-8">
+<!-- Left & Center: Main Data Column -->
+<div class="flex-1 flex flex-col gap-8">
+<!-- Hero Stats Section -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-primary/5 border border-primary/20 rounded-xl p-6 flex flex-col justify-between group hover:border-primary/40 transition-all">
+<div>
+<p class="text-slate-400 text-sm font-medium mb-1">Total Net Worth</p>
+<h3 class="text-3xl font-bold tracking-tight">$42,892,105.42</h3>
+</div>
+<div class="mt-4 flex items-center gap-2">
+<span class="bg-green-500/20 text-green-400 px-2 py-0.5 rounded text-xs font-bold glow-green">+2.4%</span>
+<span class="text-slate-500 text-xs">vs last 24h</span>
+</div>
+</div>
+<div class="bg-[#282839]/20 border border-primary/10 rounded-xl p-6 flex flex-col justify-between">
+<div>
+<p class="text-slate-400 text-sm font-medium mb-1">Unrealized P&amp;L</p>
+<h3 class="text-3xl font-bold tracking-tight text-green-400 glow-green">+$4,210,850</h3>
+</div>
+<div class="mt-4 flex items-center gap-2">
+<span class="text-slate-400 text-xs">Net across 3 chains</span>
+</div>
+</div>
+<div class="bg-[#282839]/20 border border-primary/10 rounded-xl p-6 flex flex-col justify-between">
+<div>
+<p class="text-slate-400 text-sm font-medium mb-1">Active Yield</p>
+<h3 class="text-3xl font-bold tracking-tight text-primary">6.82% <span class="text-sm font-normal text-slate-500">avg APY</span></h3>
+</div>
+<div class="mt-4 flex items-center gap-2">
+<span class="text-slate-400 text-xs">$2.4M in staking rewards</span>
+</div>
+</div>
+</div>
+<!-- Asset Allocation & Table Section -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+<!-- Doughnut Allocation -->
+<div class="xl:col-span-4 bg-[#282839]/10 border border-primary/10 rounded-xl p-6">
+<h4 class="text-lg font-bold mb-6">Asset Allocation</h4>
+<div class="relative flex justify-center items-center py-4">
+<!-- Simplified CSS Doughnut Representation -->
+<div class="relative w-48 h-48 rounded-full border-[16px] border-slate-800" style="background: conic-gradient(#1313ec 0% 55%, #f7931a 55% 85%, #14f195 85% 100%); mask-image: radial-gradient(transparent 60%, black 61%); -webkit-mask-image: radial-gradient(transparent 60%, black 61%);"></div>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-xs text-slate-400 font-bold uppercase tracking-widest">Major Assets</span>
+<span class="text-xl font-bold">3 Chains</span>
+</div>
+</div>
+<div class="mt-8 space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-3 rounded-full bg-primary"></div>
+<span class="text-sm font-medium">Ethereum</span>
+</div>
+<span class="text-sm font-bold">55%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-3 rounded-full bg-[#f7931a]"></div>
+<span class="text-sm font-medium">Bitcoin</span>
+</div>
+<span class="text-sm font-bold">30%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-3 rounded-full bg-[#14f195]"></div>
+<span class="text-sm font-medium">Solana</span>
+</div>
+<span class="text-sm font-bold">15%</span>
+</div>
+</div>
+</div>
+<!-- Holdings Table -->
+<div class="xl:col-span-8 bg-[#282839]/10 border border-primary/10 rounded-xl overflow-hidden flex flex-col">
+<div class="p-6 flex justify-between items-center border-b border-primary/10">
+<h4 class="text-lg font-bold">Portfolio Holdings</h4>
+<button class="text-xs font-bold text-primary flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-sm">download</span> EXPORT DATA
+                            </button>
+</div>
+<div class="overflow-x-auto flex-1 custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead class="bg-[#282839]/30 text-slate-400 text-[10px] uppercase font-bold tracking-widest">
+<tr>
+<th class="px-6 py-4">Asset</th>
+<th class="px-6 py-4">Balance</th>
+<th class="px-6 py-4">Avg Entry</th>
+<th class="px-6 py-4">Current Price</th>
+<th class="px-6 py-4 text-right">P&amp;L</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-primary/5">
+<tr class="hover:bg-primary/5 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="size-8 bg-slate-800 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">diamond</span>
+</div>
+<div>
+<p class="text-sm font-bold">ETH</p>
+<p class="text-[10px] text-slate-500">Ethereum Mainnet</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<p class="text-sm font-bold">8,421.12 ETH</p>
+<p class="text-[10px] text-slate-400">$23,592,410.12</p>
+</td>
+<td class="px-6 py-4 text-sm font-medium text-slate-300">$1,850.42</td>
+<td class="px-6 py-4 text-sm font-medium text-white">$2,801.55</td>
+<td class="px-6 py-4 text-right">
+<p class="text-sm font-bold text-green-400 glow-green">+$8,012,410</p>
+<p class="text-[10px] text-green-500 font-bold">+51.4%</p>
+</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="size-8 bg-slate-800 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-[#f7931a]">currency_bitcoin</span>
+</div>
+<div>
+<p class="text-sm font-bold">BTC</p>
+<p class="text-[10px] text-slate-500">Native SegWit</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<p class="text-sm font-bold">192.45 BTC</p>
+<p class="text-[10px] text-slate-400">$12,867,631.50</p>
+</td>
+<td class="px-6 py-4 text-sm font-medium text-slate-300">$42,100.00</td>
+<td class="px-6 py-4 text-sm font-medium text-white">$66,854.12</td>
+<td class="px-6 py-4 text-right">
+<p class="text-sm font-bold text-green-400 glow-green">+$4,765,120</p>
+<p class="text-[10px] text-green-500 font-bold">+58.8%</p>
+</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="size-8 bg-slate-800 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-[#14f195]">bolt</span>
+</div>
+<div>
+<p class="text-sm font-bold">SOL</p>
+<p class="text-[10px] text-slate-500">Solana Network</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<p class="text-sm font-bold">45,120.5 SOL</p>
+<p class="text-[10px] text-slate-400">$6,432,063.80</p>
+</td>
+<td class="px-6 py-4 text-sm font-medium text-slate-300">$105.12</td>
+<td class="px-6 py-4 text-sm font-medium text-white">$142.55</td>
+<td class="px-6 py-4 text-right">
+<p class="text-sm font-bold text-green-400 glow-green">+$1,689,450</p>
+<p class="text-[10px] text-green-500 font-bold">+35.6%</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Yield Opportunities -->
+<div class="bg-gradient-to-r from-primary/10 to-[#282839]/10 border border-primary/20 rounded-xl p-8">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h4 class="text-xl font-bold">Yield Opportunities</h4>
+<p class="text-slate-400 text-sm">Institutional staking and lending pools available for your assets.</p>
+</div>
+<button class="bg-primary/20 text-primary border border-primary/30 px-4 py-2 rounded-lg text-xs font-bold hover:bg-primary transition-all hover:text-white">VIEW ALL VAULTS</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-primary">water_drop</span></div>
+<span class="bg-primary/20 text-primary text-[10px] font-black px-2 py-1 rounded">LIQUID STAKING</span>
+</div>
+<h5 class="font-bold text-sm">Lido stETH</h5>
+<div class="mt-4 flex items-end justify-between">
+<div>
+<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
+<p class="text-lg font-bold text-green-400 glow-green">3.8%</p>
+</div>
+<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-[#14f195]">bolt</span></div>
+<span class="bg-[#14f195]/20 text-[#14f195] text-[10px] font-black px-2 py-1 rounded">MAX YIELD</span>
+</div>
+<h5 class="font-bold text-sm">Jito JitoSOL</h5>
+<div class="mt-4 flex items-end justify-between">
+<div>
+<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
+<p class="text-lg font-bold text-green-400 glow-green">7.4%</p>
+</div>
+<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-blue-300">account_balance</span></div>
+<span class="bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-1 rounded">LENDING</span>
+</div>
+<h5 class="font-bold text-sm">Aave V3 Market</h5>
+<div class="mt-4 flex items-end justify-between">
+<div>
+<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
+<p class="text-lg font-bold text-green-400 glow-green">2.1%</p>
+</div>
+<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-purple-400">auto_awesome</span></div>
+<span class="bg-purple-400/20 text-purple-400 text-[10px] font-black px-2 py-1 rounded">LOOPING</span>
+</div>
+<h5 class="font-bold text-sm">Solana Leveraged</h5>
+<div class="mt-4 flex items-end justify-between">
+<div>
+<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
+<p class="text-lg font-bold text-green-400 glow-green">14.2%</p>
+</div>
+<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Quick Swap & Activity -->
+<div class="w-80 flex flex-col gap-8">
+<!-- Quick Swap Widget -->
+<div class="bg-[#282839]/20 border border-primary/30 rounded-xl p-6 glow-primary relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-6xl">swap_horiz</span>
+</div>
+<h4 class="text-lg font-bold mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">swap_horiz</span>
+                        Quick Swap
+                    </h4>
+<div class="space-y-3 relative">
+<!-- Pay Field -->
+<div class="bg-background-dark border border-primary/10 rounded-lg p-4">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">You Pay</span>
+<span class="text-[10px] font-bold text-primary cursor-pointer hover:underline">MAX: 12.5 ETH</span>
+</div>
+<div class="flex justify-between items-center">
+<input class="bg-transparent border-none p-0 text-xl font-bold focus:ring-0 text-white w-2/3" type="text" value="1.50"/>
+<div class="flex items-center gap-1 bg-[#282839] rounded px-2 py-1 cursor-pointer hover:bg-slate-700">
+<div class="size-4 bg-slate-600 rounded-full"></div>
+<span class="text-xs font-bold">ETH</span>
+<span class="material-symbols-outlined text-xs">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Switch Icon -->
+<div class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-primary border-4 border-background-dark rounded-full p-1.5 cursor-pointer hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-white text-sm">expand_more</span>
+</div>
+<!-- Receive Field -->
+<div class="bg-background-dark border border-primary/10 rounded-lg p-4 mt-6">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">You Receive</span>
+<span class="text-[10px] font-medium text-slate-500">Est. Price: $2,801</span>
+</div>
+<div class="flex justify-between items-center">
+<input class="bg-transparent border-none p-0 text-xl font-bold focus:ring-0 text-slate-400 w-2/3" readonly="" type="text" value="32.41"/>
+<div class="flex items-center gap-1 bg-[#282839] rounded px-2 py-1 cursor-pointer hover:bg-slate-700">
+<div class="size-4 bg-[#14f195] rounded-full"></div>
+<span class="text-xs font-bold">SOL</span>
+<span class="material-symbols-outlined text-xs">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-6 space-y-3">
+<div class="flex justify-between text-[11px] text-slate-500">
+<span>Slippage Tolerance</span>
+<span class="text-primary font-bold">0.5%</span>
+</div>
+<div class="flex justify-between text-[11px] text-slate-500">
+<span>Route</span>
+<span class="text-slate-300">ETH → USDC → SOL</span>
+</div>
+<button class="w-full bg-primary hover:bg-blue-700 text-white py-4 rounded-lg font-bold text-sm transition-all transform hover:translate-y-[-2px] active:translate-y-[0px] shadow-lg shadow-primary/20 mt-4">
+                            EXECUTE TRANSACTION
+                        </button>
+</div>
+</div>
+<!-- Network Health -->
+<div class="bg-[#282839]/10 border border-primary/10 rounded-xl p-6">
+<h4 class="text-sm font-bold mb-4 uppercase tracking-widest text-slate-500">Chain Status</h4>
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
+<span class="text-sm font-medium">Ethereum</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500">12 gwei</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
+<span class="text-sm font-medium">Solana</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500">2,451 TPS</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
+<span class="text-sm font-medium">Bitcoin</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500">32 sat/vB</span>
+</div>
+</div>
+</div>
+<!-- Recent Events -->
+<div class="flex-1 bg-[#282839]/10 border border-primary/10 rounded-xl p-6 overflow-hidden flex flex-col">
+<h4 class="text-sm font-bold mb-4 uppercase tracking-widest text-slate-500">Recent Activity</h4>
+<div class="space-y-4 overflow-y-auto custom-scrollbar flex-1 pr-2">
+<div class="flex gap-3">
+<div class="bg-primary/20 p-2 rounded-lg self-start">
+<span class="material-symbols-outlined text-primary text-sm">download</span>
+</div>
+<div>
+<p class="text-xs font-bold">Received 0.52 BTC</p>
+<p class="text-[10px] text-slate-500 mt-0.5">24 minutes ago</p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="bg-green-500/20 p-2 rounded-lg self-start">
+<span class="material-symbols-outlined text-green-400 text-sm">keyboard_double_arrow_up</span>
+</div>
+<div>
+<p class="text-xs font-bold">Yield Compounded (ETH)</p>
+<p class="text-[10px] text-slate-500 mt-0.5">2 hours ago</p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="bg-[#282839] p-2 rounded-lg self-start border border-primary/10">
+<span class="material-symbols-outlined text-slate-400 text-sm">swap_horiz</span>
+</div>
+<div>
+<p class="text-xs font-bold">Swapped ETH for SOL</p>
+<p class="text-[10px] text-slate-500 mt-0.5">5 hours ago</p>
+</div>
+</div>
+<div class="flex gap-3 opacity-50">
+<div class="bg-[#282839] p-2 rounded-lg self-start border border-primary/10">
+<span class="material-symbols-outlined text-slate-400 text-sm">lock</span>
+</div>
+<div>
+<p class="text-xs font-bold">Vault Position Closed</p>
+<p class="text-[10px] text-slate-500 mt-0.5">Yesterday</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
