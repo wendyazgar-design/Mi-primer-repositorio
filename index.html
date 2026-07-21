@@ -1,469 +1,853 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Institutional Portfolio Manager</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#1313ec",
-                        "background-light": "#f6f6f8",
-                        "background-dark": "#101022",
-                    },
-                    fontFamily: {
-                        "display": ["Space Grotesk", "sans-serif"]
-                    },
-                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
-                },
-            },
-        }
-    </script>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>eXacto — Contabilidad digital, accesible y estratégica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .glow-green {
-            text-shadow: 0 0 12px rgba(11, 218, 104, 0.4);
-        }
-        .glow-primary {
-            box-shadow: 0 0 20px rgba(19, 19, 236, 0.2);
-        }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #282839;
-            border-radius: 10px;
-        }
-    </style>
+  :root{
+    --morado:#7C3AED; --violeta:#6366F1; --turquesa:#06B6D4; --blanco:#FFFFFF; --gris:#F3F4F6;
+    --texto:#111827; --texto-sec:#6B7280; --borde:#E5E7EB;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--gris);color:var(--texto);-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,.disp{font-family:'Space Grotesk',sans-serif;}
+  .num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  #app{min-height:100vh;}
+  .hidden{display:none !important;}
+
+  /* ---- Login ---- */
+  .login-wrap{min-height:100vh;display:grid;grid-template-columns:1fr;background:#fff;}
+  @media(min-width:900px){.login-wrap{grid-template-columns:1fr 1fr;}}
+  .login-hero{display:none;flex-direction:column;justify-content:space-between;padding:48px;color:#fff;
+    background:linear-gradient(135deg,#7C3AED 0%,#6366F1 55%,#06B6D4 100%);
+    background-image:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(135deg,#7C3AED 0%,#6366F1 55%,#06B6D4 100%);
+    background-size:100% 28px,64px 100%,cover;}
+  @media(min-width:900px){.login-hero{display:flex;}}
+  .login-form{display:flex;align-items:center;justify-content:center;padding:32px;}
+  .login-card{width:100%;max-width:380px;}
+  .brand{display:flex;align-items:center;gap:8px;}
+  .brand-name{font-weight:700;font-size:20px;}
+  .field{display:block;margin-bottom:14px;}
+  .field span{font-size:13px;font-weight:500;color:#374151;}
+  .field input,.field select{width:100%;margin-top:6px;border:1px solid var(--borde);border-radius:12px;padding:10px 14px;font-size:14px;outline:none;}
+  .field input:focus,.field select:focus{border-color:var(--morado);box-shadow:0 0 0 3px rgba(124,58,237,.15);}
+  .btn-primary{width:100%;background:var(--morado);color:#fff;border:none;border-radius:12px;padding:11px;font-weight:500;font-size:14px;transition:opacity .15s;}
+  .btn-primary:hover{opacity:.92;}
+  .btn-secondary{width:100%;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:10px;font-weight:500;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-secondary:hover{background:#f9fafb;}
+  .divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#9CA3AF;font-size:12px;}
+  .divider .line{flex:1;height:1px;background:var(--borde);}
+
+  /* ---- Shell ---- */
+  .shell{display:flex;min-height:100vh;}
+  .sidebar{width:248px;flex-shrink:0;background:#fff;border-right:1px solid var(--borde);display:flex;flex-direction:column;}
+  @media(max-width:800px){.sidebar{display:none;}}
+  .side-head{height:64px;display:flex;align-items:center;gap:8px;padding:0 22px;}
+  .side-nav{flex:1;padding:12px;display:flex;flex-direction:column;gap:2px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;color:#4B5563;text-decoration:none;border:none;background:none;text-align:left;width:100%;}
+  .nav-item:hover{background:#F9FAFB;color:#111827;}
+  .nav-item.active{background:rgba(124,58,237,.1);color:var(--morado);}
+  .nav-item svg{width:18px;height:18px;flex-shrink:0;}
+  .side-foot{padding:12px;border-top:1px solid #F3F4F6;}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;}
+  .user-chip:hover{background:#F9FAFB;}
+  .avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#7C3AED,#6366F1 55%,#06B6D4);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-family:'Space Grotesk',sans-serif;}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar-mobile{display:none;height:56px;align-items:center;gap:8px;padding:0 16px;background:#fff;border-bottom:1px solid var(--borde);}
+  @media(max-width:800px){.topbar-mobile{display:flex;}}
+  .content{flex:1;padding:32px;max-width:1100px;width:100%;margin:0 auto;}
+  @media(max-width:640px){.content{padding:16px;}}
+
+  /* ---- Cards / grids ---- */
+  .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px -12px rgba(124,58,237,.18);}
+  .grid{display:grid;gap:16px;}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:1fr;}.grid-2{grid-template-columns:1fr;}}
+  @media(max-width:520px){.grid-4{grid-template-columns:1fr;}}
+  .kpi-label{font-size:12px;color:var(--texto-sec);font-weight:500;}
+  .kpi-value{font-size:24px;font-weight:600;margin-top:8px;}
+  .badge{display:inline-block;font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;}
+  .badge-morado{background:rgba(124,58,237,.1);color:var(--morado);}
+  .badge-violeta{background:rgba(99,102,241,.1);color:var(--violeta);}
+  .badge-turquesa{background:rgba(6,182,212,.1);color:var(--turquesa);}
+  .badge-gris{background:#F3F4F6;color:#4B5563;}
+  .badge-verde{background:#ECFDF5;color:#059669;}
+  .badge-rojo{background:#FEF2F2;color:#DC2626;}
+  .badge-amarillo{background:#FFFBEB;color:#D97706;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;color:var(--texto-sec);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--borde);white-space:nowrap;}
+  td{padding:10px 12px;border-bottom:1px solid #F3F4F6;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .table-wrap{overflow-x:auto;}
+  .tabs{display:flex;gap:6px;background:#F3F4F6;border-radius:12px;padding:4px;width:fit-content;}
+  .tab{padding:7px 16px;border-radius:9px;font-size:13px;font-weight:500;border:none;background:none;color:#6B7280;}
+  .tab.active{background:#fff;color:var(--morado);box-shadow:0 1px 2px rgba(0,0,0,.06);}
+  select.filter,input.filter{border:1px solid var(--borde);border-radius:10px;padding:7px 10px;font-size:13px;}
+
+  .chat-window{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px -12px rgba(124,58,237,.18);display:flex;flex-direction:column;height:520px;}
+  .chat-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #F3F4F6;}
+  .chat-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px;}
+  .bubble{max-width:75%;padding:10px 14px;border-radius:16px;font-size:13.5px;line-height:1.4;}
+  .bubble.usuario{align-self:flex-end;background:var(--morado);color:#fff;border-bottom-right-radius:4px;}
+  .bubble.asesor{align-self:flex-start;background:#F3F4F6;color:#1F2937;border-bottom-left-radius:4px;}
+  .chat-input{display:flex;gap:8px;padding:14px 16px;border-top:1px solid #F3F4F6;}
+  .chat-input input{flex:1;border:1px solid var(--borde);border-radius:12px;padding:10px 14px;font-size:14px;outline:none;}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(17,24,39,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;}
+  .modal{background:#fff;border-radius:16px;max-width:400px;width:100%;padding:26px;text-align:center;}
+
+  .badge-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .amber-box{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:13px;border-radius:12px;padding:10px 14px;}
+
+  /* ---- Landing ---- */
+  .landing{background:#fff;}
+  .land-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:#fff;z-index:10;}
+  .land-nav-links{display:flex;gap:28px;font-size:14px;font-weight:500;color:#374151;}
+  .land-nav-links a{text-decoration:none;}
+  .land-nav-links a:hover{color:var(--morado);}
+  @media(max-width:760px){.land-nav-links{display:none;} .land-nav{padding:14px 20px;}}
+  .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.06em;color:#9CA3AF;text-transform:uppercase;margin:0 0 14px;}
+  .land-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding:72px 40px;max-width:1200px;margin:0 auto;}
+  @media(max-width:900px){.land-hero{grid-template-columns:1fr;padding:40px 20px;gap:32px;}}
+  .land-hero-copy h1{font-size:44px;font-weight:600;line-height:1.18;margin:0 0 20px;color:#111827;}
+  @media(max-width:600px){.land-hero-copy h1{font-size:30px;}}
+  .grad-text{background:linear-gradient(135deg,#7C3AED,#6366F1 60%,#06B6D4);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .land-lead{font-size:15px;color:var(--texto-sec);line-height:1.65;max-width:480px;margin:0 0 26px;}
+  .land-hero-art{border-radius:20px;background:linear-gradient(135deg,#7C3AED 0%,#6366F1 55%,#06B6D4 100%);
+    background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(135deg,#7C3AED 0%,#6366F1 55%,#06B6D4 100%);
+    background-size:100% 26px,60px 100%,cover;height:230px;}
+  .land-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;}
+  .stat-box{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;}
+  .stat-num{font-size:22px;font-weight:600;margin:2px 0 0;color:#111827;}
+  .land-section{padding:64px 40px;max-width:1200px;margin:0 auto;}
+  @media(max-width:640px){.land-section{padding:44px 20px;}}
+  .land-section-alt{background:var(--gris);max-width:none;padding-left:calc(50vw - 560px);padding-right:calc(50vw - 560px);}
+  @media(max-width:1200px){.land-section-alt{padding-left:40px;padding-right:40px;}}
+  .land-h2{font-size:30px;font-weight:600;margin:0 0 36px;color:#111827;}
+  .land-grid-2{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .land-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  @media(max-width:900px){.land-grid-2,.land-grid-3{grid-template-columns:1fr 1fr;}}
+  @media(max-width:600px){.land-grid-2,.land-grid-3{grid-template-columns:1fr;}}
+  .land-card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:22px;}
+  .land-card-icon{width:38px;height:38px;border-radius:10px;background:rgba(124,58,237,.1);color:var(--morado);display:flex;align-items:center;justify-content:center;}
+  .land-card-icon svg{width:19px;height:19px;}
+  .land-steps{position:relative;}
+  .land-step{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:24px;}
+  .land-step h3{font-size:17px;font-weight:600;margin:6px 0 8px;color:#111827;}
+  .land-step p{font-size:13.5px;color:var(--texto-sec);line-height:1.55;margin:0;}
+  .step-num{font-family:'IBM Plex Mono',monospace;color:var(--morado);font-weight:500;font-size:13px;margin:0;}
+  .plan-card{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:26px;position:relative;}
+  .plan-destacado{border-color:var(--morado);box-shadow:0 8px 30px -12px rgba(124,58,237,.35);}
+  .plan-tag{position:absolute;top:-12px;right:22px;background:var(--morado);color:#fff;font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;}
+  .plan-price{font-size:30px;font-weight:600;margin:4px 0 10px;color:#111827;}
+  .plan-price span{font-size:13px;font-weight:400;color:var(--texto-sec);}
+  .plan-desc{font-size:13px;color:var(--texto-sec);margin:0 0 16px;}
+  .plan-list{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:#374151;}
+  .plan-list li{padding-left:22px;position:relative;}
+  .plan-list li::before{content:'✓';position:absolute;left:0;color:var(--turquesa);font-weight:600;}
+  .land-footer{background:#111827;color:#fff;padding:44px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;}
+</style>
 </head>
-<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
-<div class="relative flex h-full min-h-screen w-full flex-col overflow-x-hidden">
-<!-- Header / TopNavBar -->
-<header class="flex items-center justify-between border-b border-solid border-primary/20 bg-background-dark/80 backdrop-blur-md sticky top-0 z-50 px-8 py-3">
-<div class="flex items-center gap-8">
-<div class="flex items-center gap-3 text-white">
-<div class="bg-primary p-1.5 rounded-lg">
-<span class="material-symbols-outlined text-white text-2xl">account_balance_wallet</span>
-</div>
-<h2 class="text-xl font-bold leading-tight tracking-tight">Institutional Terminal</h2>
-</div>
-<div class="h-6 w-px bg-primary/20"></div>
-<div class="hidden lg:flex items-center gap-6">
-<a class="text-white text-sm font-medium border-b-2 border-primary pb-1" href="#">Dashboard</a>
-<a class="text-slate-400 hover:text-white text-sm font-medium transition-colors" href="#">Portfolio</a>
-<a class="text-slate-400 hover:text-white text-sm font-medium transition-colors" href="#">Yield</a>
-<a class="text-slate-400 hover:text-white text-sm font-medium transition-colors" href="#">History</a>
-</div>
-</div>
-<div class="flex items-center gap-4">
-<div class="flex bg-[#282839]/50 rounded-lg px-3 py-1.5 items-center gap-2 border border-primary/10">
-<span class="material-symbols-outlined text-sm text-green-400">fiber_manual_record</span>
-<span class="text-xs font-bold text-slate-300">MAINNET ACTIVE</span>
-</div>
-<div class="flex gap-2">
-<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-[#282839] text-white hover:bg-primary/40 transition-all">
-<span class="material-symbols-outlined">notifications</span>
-</button>
-<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-[#282839] text-white hover:bg-primary/40 transition-all">
-<span class="material-symbols-outlined">settings</span>
-</button>
-</div>
-<div class="flex items-center gap-3 pl-2">
-<div class="text-right hidden sm:block">
-<p class="text-xs font-bold text-white leading-none">Institutional Fund A</p>
-<p class="text-[10px] text-slate-400 leading-none mt-1">ID: 882-X90</p>
-</div>
-<div class="bg-primary/20 p-0.5 rounded-full border border-primary">
-<img class="size-9 rounded-full object-cover" data-alt="User profile avatar icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj16L3S-ulr_izhKv4FD-du5_HybTfZI246oZzwbja7RRVprQHuohtJwzp9DVl1bqNXfd227PEyUpIQGp-ru2J0PvGPKKb9CJ_iMjhaWZv3_YEpyucNZ3lpW7L0ZymO4GOqeVDTlnq7tNKgsRdtfL__1GUNEpmhu0WmKgnU0f-ghh-K7dlrmgbC1r2TCK7jXtGHu0E134fNJlHNoMwWO6qZADwZIiKqGRBUb4a4OOtn4_86s58OjTtrtVZLiNiwIJ4nlOdJp1rkxnG"/>
-</div>
-</div>
-</div>
-</header>
-<main class="flex flex-1 p-8 gap-8">
-<!-- Left & Center: Main Data Column -->
-<div class="flex-1 flex flex-col gap-8">
-<!-- Hero Stats Section -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-<div class="bg-primary/5 border border-primary/20 rounded-xl p-6 flex flex-col justify-between group hover:border-primary/40 transition-all">
-<div>
-<p class="text-slate-400 text-sm font-medium mb-1">Total Net Worth</p>
-<h3 class="text-3xl font-bold tracking-tight">$42,892,105.42</h3>
-</div>
-<div class="mt-4 flex items-center gap-2">
-<span class="bg-green-500/20 text-green-400 px-2 py-0.5 rounded text-xs font-bold glow-green">+2.4%</span>
-<span class="text-slate-500 text-xs">vs last 24h</span>
-</div>
-</div>
-<div class="bg-[#282839]/20 border border-primary/10 rounded-xl p-6 flex flex-col justify-between">
-<div>
-<p class="text-slate-400 text-sm font-medium mb-1">Unrealized P&amp;L</p>
-<h3 class="text-3xl font-bold tracking-tight text-green-400 glow-green">+$4,210,850</h3>
-</div>
-<div class="mt-4 flex items-center gap-2">
-<span class="text-slate-400 text-xs">Net across 3 chains</span>
-</div>
-</div>
-<div class="bg-[#282839]/20 border border-primary/10 rounded-xl p-6 flex flex-col justify-between">
-<div>
-<p class="text-slate-400 text-sm font-medium mb-1">Active Yield</p>
-<h3 class="text-3xl font-bold tracking-tight text-primary">6.82% <span class="text-sm font-normal text-slate-500">avg APY</span></h3>
-</div>
-<div class="mt-4 flex items-center gap-2">
-<span class="text-slate-400 text-xs">$2.4M in staking rewards</span>
-</div>
-</div>
-</div>
-<!-- Asset Allocation & Table Section -->
-<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
-<!-- Doughnut Allocation -->
-<div class="xl:col-span-4 bg-[#282839]/10 border border-primary/10 rounded-xl p-6">
-<h4 class="text-lg font-bold mb-6">Asset Allocation</h4>
-<div class="relative flex justify-center items-center py-4">
-<!-- Simplified CSS Doughnut Representation -->
-<div class="relative w-48 h-48 rounded-full border-[16px] border-slate-800" style="background: conic-gradient(#1313ec 0% 55%, #f7931a 55% 85%, #14f195 85% 100%); mask-image: radial-gradient(transparent 60%, black 61%); -webkit-mask-image: radial-gradient(transparent 60%, black 61%);"></div>
-<div class="absolute inset-0 flex flex-col items-center justify-center">
-<span class="text-xs text-slate-400 font-bold uppercase tracking-widest">Major Assets</span>
-<span class="text-xl font-bold">3 Chains</span>
-</div>
-</div>
-<div class="mt-8 space-y-4">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="size-3 rounded-full bg-primary"></div>
-<span class="text-sm font-medium">Ethereum</span>
-</div>
-<span class="text-sm font-bold">55%</span>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="size-3 rounded-full bg-[#f7931a]"></div>
-<span class="text-sm font-medium">Bitcoin</span>
-</div>
-<span class="text-sm font-bold">30%</span>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="size-3 rounded-full bg-[#14f195]"></div>
-<span class="text-sm font-medium">Solana</span>
-</div>
-<span class="text-sm font-bold">15%</span>
-</div>
-</div>
-</div>
-<!-- Holdings Table -->
-<div class="xl:col-span-8 bg-[#282839]/10 border border-primary/10 rounded-xl overflow-hidden flex flex-col">
-<div class="p-6 flex justify-between items-center border-b border-primary/10">
-<h4 class="text-lg font-bold">Portfolio Holdings</h4>
-<button class="text-xs font-bold text-primary flex items-center gap-1 hover:underline">
-<span class="material-symbols-outlined text-sm">download</span> EXPORT DATA
-                            </button>
-</div>
-<div class="overflow-x-auto flex-1 custom-scrollbar">
-<table class="w-full text-left border-collapse">
-<thead class="bg-[#282839]/30 text-slate-400 text-[10px] uppercase font-bold tracking-widest">
-<tr>
-<th class="px-6 py-4">Asset</th>
-<th class="px-6 py-4">Balance</th>
-<th class="px-6 py-4">Avg Entry</th>
-<th class="px-6 py-4">Current Price</th>
-<th class="px-6 py-4 text-right">P&amp;L</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-primary/5">
-<tr class="hover:bg-primary/5 transition-colors">
-<td class="px-6 py-4">
-<div class="flex items-center gap-3">
-<div class="size-8 bg-slate-800 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary">diamond</span>
-</div>
-<div>
-<p class="text-sm font-bold">ETH</p>
-<p class="text-[10px] text-slate-500">Ethereum Mainnet</p>
-</div>
-</div>
-</td>
-<td class="px-6 py-4">
-<p class="text-sm font-bold">8,421.12 ETH</p>
-<p class="text-[10px] text-slate-400">$23,592,410.12</p>
-</td>
-<td class="px-6 py-4 text-sm font-medium text-slate-300">$1,850.42</td>
-<td class="px-6 py-4 text-sm font-medium text-white">$2,801.55</td>
-<td class="px-6 py-4 text-right">
-<p class="text-sm font-bold text-green-400 glow-green">+$8,012,410</p>
-<p class="text-[10px] text-green-500 font-bold">+51.4%</p>
-</td>
-</tr>
-<tr class="hover:bg-primary/5 transition-colors">
-<td class="px-6 py-4">
-<div class="flex items-center gap-3">
-<div class="size-8 bg-slate-800 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-[#f7931a]">currency_bitcoin</span>
-</div>
-<div>
-<p class="text-sm font-bold">BTC</p>
-<p class="text-[10px] text-slate-500">Native SegWit</p>
-</div>
-</div>
-</td>
-<td class="px-6 py-4">
-<p class="text-sm font-bold">192.45 BTC</p>
-<p class="text-[10px] text-slate-400">$12,867,631.50</p>
-</td>
-<td class="px-6 py-4 text-sm font-medium text-slate-300">$42,100.00</td>
-<td class="px-6 py-4 text-sm font-medium text-white">$66,854.12</td>
-<td class="px-6 py-4 text-right">
-<p class="text-sm font-bold text-green-400 glow-green">+$4,765,120</p>
-<p class="text-[10px] text-green-500 font-bold">+58.8%</p>
-</td>
-</tr>
-<tr class="hover:bg-primary/5 transition-colors">
-<td class="px-6 py-4">
-<div class="flex items-center gap-3">
-<div class="size-8 bg-slate-800 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-[#14f195]">bolt</span>
-</div>
-<div>
-<p class="text-sm font-bold">SOL</p>
-<p class="text-[10px] text-slate-500">Solana Network</p>
-</div>
-</div>
-</td>
-<td class="px-6 py-4">
-<p class="text-sm font-bold">45,120.5 SOL</p>
-<p class="text-[10px] text-slate-400">$6,432,063.80</p>
-</td>
-<td class="px-6 py-4 text-sm font-medium text-slate-300">$105.12</td>
-<td class="px-6 py-4 text-sm font-medium text-white">$142.55</td>
-<td class="px-6 py-4 text-right">
-<p class="text-sm font-bold text-green-400 glow-green">+$1,689,450</p>
-<p class="text-[10px] text-green-500 font-bold">+35.6%</p>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<!-- Yield Opportunities -->
-<div class="bg-gradient-to-r from-primary/10 to-[#282839]/10 border border-primary/20 rounded-xl p-8">
-<div class="flex items-center justify-between mb-8">
-<div>
-<h4 class="text-xl font-bold">Yield Opportunities</h4>
-<p class="text-slate-400 text-sm">Institutional staking and lending pools available for your assets.</p>
-</div>
-<button class="bg-primary/20 text-primary border border-primary/30 px-4 py-2 rounded-lg text-xs font-bold hover:bg-primary transition-all hover:text-white">VIEW ALL VAULTS</button>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
-<div class="flex justify-between items-start mb-4">
-<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-primary">water_drop</span></div>
-<span class="bg-primary/20 text-primary text-[10px] font-black px-2 py-1 rounded">LIQUID STAKING</span>
-</div>
-<h5 class="font-bold text-sm">Lido stETH</h5>
-<div class="mt-4 flex items-end justify-between">
-<div>
-<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
-<p class="text-lg font-bold text-green-400 glow-green">3.8%</p>
-</div>
-<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
-</button>
-</div>
-</div>
-<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
-<div class="flex justify-between items-start mb-4">
-<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-[#14f195]">bolt</span></div>
-<span class="bg-[#14f195]/20 text-[#14f195] text-[10px] font-black px-2 py-1 rounded">MAX YIELD</span>
-</div>
-<h5 class="font-bold text-sm">Jito JitoSOL</h5>
-<div class="mt-4 flex items-end justify-between">
-<div>
-<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
-<p class="text-lg font-bold text-green-400 glow-green">7.4%</p>
-</div>
-<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
-</button>
-</div>
-</div>
-<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
-<div class="flex justify-between items-start mb-4">
-<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-blue-300">account_balance</span></div>
-<span class="bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-1 rounded">LENDING</span>
-</div>
-<h5 class="font-bold text-sm">Aave V3 Market</h5>
-<div class="mt-4 flex items-end justify-between">
-<div>
-<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
-<p class="text-lg font-bold text-green-400 glow-green">2.1%</p>
-</div>
-<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
-</button>
-</div>
-</div>
-<div class="bg-background-dark border border-primary/10 p-5 rounded-lg group hover:border-primary/50 transition-all cursor-pointer">
-<div class="flex justify-between items-start mb-4">
-<div class="bg-slate-800 p-2 rounded-lg"><span class="material-symbols-outlined text-purple-400">auto_awesome</span></div>
-<span class="bg-purple-400/20 text-purple-400 text-[10px] font-black px-2 py-1 rounded">LOOPING</span>
-</div>
-<h5 class="font-bold text-sm">Solana Leveraged</h5>
-<div class="mt-4 flex items-end justify-between">
-<div>
-<p class="text-[10px] text-slate-500 font-bold uppercase">Estimated APY</p>
-<p class="text-lg font-bold text-green-400 glow-green">14.2%</p>
-</div>
-<button class="size-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Right Sidebar: Quick Swap & Activity -->
-<div class="w-80 flex flex-col gap-8">
-<!-- Quick Swap Widget -->
-<div class="bg-[#282839]/20 border border-primary/30 rounded-xl p-6 glow-primary relative overflow-hidden">
-<div class="absolute top-0 right-0 p-4 opacity-10">
-<span class="material-symbols-outlined text-6xl">swap_horiz</span>
-</div>
-<h4 class="text-lg font-bold mb-6 flex items-center gap-2">
-<span class="material-symbols-outlined text-primary">swap_horiz</span>
-                        Quick Swap
-                    </h4>
-<div class="space-y-3 relative">
-<!-- Pay Field -->
-<div class="bg-background-dark border border-primary/10 rounded-lg p-4">
-<div class="flex justify-between items-center mb-2">
-<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">You Pay</span>
-<span class="text-[10px] font-bold text-primary cursor-pointer hover:underline">MAX: 12.5 ETH</span>
-</div>
-<div class="flex justify-between items-center">
-<input class="bg-transparent border-none p-0 text-xl font-bold focus:ring-0 text-white w-2/3" type="text" value="1.50"/>
-<div class="flex items-center gap-1 bg-[#282839] rounded px-2 py-1 cursor-pointer hover:bg-slate-700">
-<div class="size-4 bg-slate-600 rounded-full"></div>
-<span class="text-xs font-bold">ETH</span>
-<span class="material-symbols-outlined text-xs">expand_more</span>
-</div>
-</div>
-</div>
-<!-- Switch Icon -->
-<div class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-primary border-4 border-background-dark rounded-full p-1.5 cursor-pointer hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-white text-sm">expand_more</span>
-</div>
-<!-- Receive Field -->
-<div class="bg-background-dark border border-primary/10 rounded-lg p-4 mt-6">
-<div class="flex justify-between items-center mb-2">
-<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">You Receive</span>
-<span class="text-[10px] font-medium text-slate-500">Est. Price: $2,801</span>
-</div>
-<div class="flex justify-between items-center">
-<input class="bg-transparent border-none p-0 text-xl font-bold focus:ring-0 text-slate-400 w-2/3" readonly="" type="text" value="32.41"/>
-<div class="flex items-center gap-1 bg-[#282839] rounded px-2 py-1 cursor-pointer hover:bg-slate-700">
-<div class="size-4 bg-[#14f195] rounded-full"></div>
-<span class="text-xs font-bold">SOL</span>
-<span class="material-symbols-outlined text-xs">expand_more</span>
-</div>
-</div>
-</div>
-</div>
-<div class="mt-6 space-y-3">
-<div class="flex justify-between text-[11px] text-slate-500">
-<span>Slippage Tolerance</span>
-<span class="text-primary font-bold">0.5%</span>
-</div>
-<div class="flex justify-between text-[11px] text-slate-500">
-<span>Route</span>
-<span class="text-slate-300">ETH → USDC → SOL</span>
-</div>
-<button class="w-full bg-primary hover:bg-blue-700 text-white py-4 rounded-lg font-bold text-sm transition-all transform hover:translate-y-[-2px] active:translate-y-[0px] shadow-lg shadow-primary/20 mt-4">
-                            EXECUTE TRANSACTION
-                        </button>
-</div>
-</div>
-<!-- Network Health -->
-<div class="bg-[#282839]/10 border border-primary/10 rounded-xl p-6">
-<h4 class="text-sm font-bold mb-4 uppercase tracking-widest text-slate-500">Chain Status</h4>
-<div class="space-y-4">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
-<span class="text-sm font-medium">Ethereum</span>
-</div>
-<span class="text-[10px] font-bold text-slate-500">12 gwei</span>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
-<span class="text-sm font-medium">Solana</span>
-</div>
-<span class="text-[10px] font-bold text-slate-500">2,451 TPS</span>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
-<span class="text-sm font-medium">Bitcoin</span>
-</div>
-<span class="text-[10px] font-bold text-slate-500">32 sat/vB</span>
-</div>
-</div>
-</div>
-<!-- Recent Events -->
-<div class="flex-1 bg-[#282839]/10 border border-primary/10 rounded-xl p-6 overflow-hidden flex flex-col">
-<h4 class="text-sm font-bold mb-4 uppercase tracking-widest text-slate-500">Recent Activity</h4>
-<div class="space-y-4 overflow-y-auto custom-scrollbar flex-1 pr-2">
-<div class="flex gap-3">
-<div class="bg-primary/20 p-2 rounded-lg self-start">
-<span class="material-symbols-outlined text-primary text-sm">download</span>
-</div>
-<div>
-<p class="text-xs font-bold">Received 0.52 BTC</p>
-<p class="text-[10px] text-slate-500 mt-0.5">24 minutes ago</p>
-</div>
-</div>
-<div class="flex gap-3">
-<div class="bg-green-500/20 p-2 rounded-lg self-start">
-<span class="material-symbols-outlined text-green-400 text-sm">keyboard_double_arrow_up</span>
-</div>
-<div>
-<p class="text-xs font-bold">Yield Compounded (ETH)</p>
-<p class="text-[10px] text-slate-500 mt-0.5">2 hours ago</p>
-</div>
-</div>
-<div class="flex gap-3">
-<div class="bg-[#282839] p-2 rounded-lg self-start border border-primary/10">
-<span class="material-symbols-outlined text-slate-400 text-sm">swap_horiz</span>
-</div>
-<div>
-<p class="text-xs font-bold">Swapped ETH for SOL</p>
-<p class="text-[10px] text-slate-500 mt-0.5">5 hours ago</p>
-</div>
-</div>
-<div class="flex gap-3 opacity-50">
-<div class="bg-[#282839] p-2 rounded-lg self-start border border-primary/10">
-<span class="material-symbols-outlined text-slate-400 text-sm">lock</span>
-</div>
-<div>
-<p class="text-xs font-bold">Vault Position Closed</p>
-<p class="text-[10px] text-slate-500 mt-0.5">Yesterday</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</main>
-</div>
-</body></html>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================= DATOS DE EJEMPLO PRECARGADOS ============================= */
+const HOY = new Date('2026-07-20');
+function fechaHaceDias(n){ const d=new Date(HOY); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function uuidFake(){ return 'XXXXXXXX-XXXX-4XXX-YXXX-XXXXXXXXXXXX'.replace(/[XY]/g,c=>{const r=Math.random()*16|0;const v=c==='X'?r:(r&0x3|0x8);return v.toString(16).toUpperCase();}); }
+
+const CFDI_LABELS = { ingreso:'Ingresos', egreso:'Egresos', nomina:'Nómina', pago:'Pagos' };
+const CFDI_BADGE = { ingreso:'badge-morado', egreso:'badge-violeta', nomina:'badge-turquesa', pago:'badge-gris' };
+
+const clientes = [
+  {rfc:'COM010101AB2', nombre:'Comercializadora Norte SA de CV'},
+  {rfc:'TEC950505XY3', nombre:'Tecnología Aplicada del Sureste SC'},
+  {rfc:'VEL880202MN4', nombre:'Velázquez Contreras Ana Sofía'},
+  {rfc:'DIS770303PQ5', nombre:'Distribuidora Digital MX SA de CV'},
+];
+const proveedores = [
+  {rfc:'AWS130101AA1', nombre:'Amazon Web Services México'},
+  {rfc:'TEL990909BB2', nombre:'Telmex SAB de CV'},
+  {rfc:'OFI850707CC3', nombre:'Office Depot de México SA de CV'},
+  {rfc:'CFE500101DD4', nombre:'Comisión Federal de Electricidad'},
+];
+const metodos=['PUE','PPD'], formas=['01 Efectivo','03 Transferencia','04 Tarjeta de crédito','28 Tarjeta de débito'];
+
+let facturas = [];
+let folioE=1001, folioR=5001;
+for(let i=0;i<18;i++){
+  const cliente=clientes[i%clientes.length];
+  const subtotal=Math.round((2500+Math.random()*18000)*100)/100;
+  const iva=Math.round(subtotal*0.16*100)/100;
+  facturas.push({id:'f'+facturas.length, tipo:'emitida', cfdi_tipo:'ingreso', folio:'A-'+(folioE++), uuid_fiscal:uuidFake(),
+    rfc_emisor:'RAMW900101AB1', nombre_emisor:'Estudio Creativo Digital SA de CV',
+    rfc_receptor:cliente.rfc, nombre_receptor:cliente.nombre, subtotal, iva, total:Math.round((subtotal+iva)*100)/100,
+    moneda:'MXN', metodo_pago:metodos[i%2], forma_pago:formas[i%4], estatus:i===16?'cancelada':'vigente', fecha_emision:fechaHaceDias(Math.floor(Math.random()*60))});
+}
+for(let i=0;i<3;i++){
+  facturas.push({id:'f'+facturas.length, tipo:'emitida', cfdi_tipo:'nomina', folio:'N-'+(200+i), uuid_fiscal:uuidFake(),
+    rfc_emisor:'RAMW900101AB1', nombre_emisor:'Estudio Creativo Digital SA de CV',
+    rfc_receptor:'GOMJ950303EE5', nombre_receptor:'Gómez Juárez Diseñador Freelance', subtotal:28000, iva:0, total:28000,
+    moneda:'MXN', metodo_pago:'PUE', forma_pago:'03 Transferencia', estatus:'vigente', fecha_emision:fechaHaceDias(15+i*30)});
+}
+for(let i=0;i<14;i++){
+  const proveedor=proveedores[i%proveedores.length];
+  const subtotal=Math.round((300+Math.random()*6000)*100)/100;
+  const iva=Math.round(subtotal*0.16*100)/100;
+  const esPago=i%5===0;
+  facturas.push({id:'f'+facturas.length, tipo:'recibida', cfdi_tipo:esPago?'pago':'egreso', folio:'P-'+(folioR++), uuid_fiscal:uuidFake(),
+    rfc_emisor:proveedor.rfc, nombre_emisor:proveedor.nombre, rfc_receptor:'RAMW900101AB1', nombre_receptor:'Estudio Creativo Digital SA de CV',
+    subtotal, iva, total:Math.round((subtotal+iva)*100)/100, moneda:'MXN', metodo_pago:metodos[i%2], forma_pago:formas[(i+1)%4],
+    estatus:'vigente', fecha_emision:fechaHaceDias(Math.floor(Math.random()*45))});
+}
+
+const meses=['2026-02','2026-03','2026-04','2026-05','2026-06','2026-07'];
+const historico = meses.map(periodo=>{
+  const ingresos=Math.round((85000+Math.random()*60000)*100)/100;
+  const egresos=Math.round((30000+Math.random()*25000)*100)/100;
+  return {periodo, ingresos, egresos, utilidad:Math.round((ingresos-egresos)*100)/100,
+    iva_trasladado:Math.round(ingresos*0.16*100)/100, iva_acreditable:Math.round(egresos*0.16*100)/100,
+    isr_estimado:Math.round(ingresos*0.01*100)/100};
+});
+
+let obligaciones = [
+  {id:'o1', nombre:'Declaración mensual de ISR', descripcion:'Pago provisional de Impuesto Sobre la Renta correspondiente al periodo.', periodicidad:'mensual', regimen_aplicable:'626 - RESICO', fecha_limite:'2026-08-17', estatus:'pendiente'},
+  {id:'o2', nombre:'Declaración mensual de IVA', descripcion:'Pago definitivo del Impuesto al Valor Agregado del periodo.', periodicidad:'mensual', regimen_aplicable:'626 - RESICO', fecha_limite:'2026-08-17', estatus:'pendiente'},
+  {id:'o3', nombre:'Entero de retenciones de nómina', descripcion:'Retenciones de ISR por sueldos y salarios pagados a colaboradores.', periodicidad:'mensual', regimen_aplicable:'626 - RESICO', fecha_limite:'2026-08-17', estatus:'pendiente'},
+  {id:'o4', nombre:'DIOT', descripcion:'Declaración Informativa de Operaciones con Terceros.', periodicidad:'mensual', regimen_aplicable:'626 - RESICO', fecha_limite:'2026-08-28', estatus:'pendiente'},
+  {id:'o5', nombre:'Declaración anual', descripcion:'Declaración anual de personas morales del ejercicio 2025.', periodicidad:'anual', regimen_aplicable:'626 - RESICO', fecha_limite:'2026-03-31', estatus:'presentada'},
+];
+
+let integraciones = [
+  {nombre:'Alegra', conectado:true, ultima_sincronizacion:fechaHaceDias(1), color:'#5B21B6', desc:'Sincroniza facturas y catálogos contables con Alegra.'},
+  {nombre:'QuickBooks', conectado:false, ultima_sincronizacion:null, color:'#2CA01C', desc:'Concilia ingresos y egresos con QuickBooks Online.'},
+  {nombre:'Contpaqi', conectado:true, ultima_sincronizacion:fechaHaceDias(3), color:'#0EA5E9', desc:'Importa pólizas y catálogos desde Contpaqi Contabilidad.'},
+  {nombre:'Power BI', conectado:true, ultima_sincronizacion:fechaHaceDias(0), color:'#F2C811', desc:'Conecta tus KPIs a un dashboard de Power BI en tiempo real.'},
+];
+
+let mensajes = [
+  {id:'m1', autor:'asesor', texto:'Hola Wendy 👋 Soy tu asesora fiscal en eXacto. Vi que tu declaración de IVA vence el 17 de agosto, ¿la revisamos juntas esta semana?'},
+  {id:'m2', autor:'usuario', texto:'Sí, por favor. Tengo dudas sobre el IVA acreditable de los gastos de AWS.'},
+  {id:'m3', autor:'asesor', texto:'Perfecto, esos gastos son acreditables si están relacionados con tu actividad. Te comparto el detalle en la videollamada agendada.'},
+];
+
+let perfil = {
+  nombre:'Wendy Ramírez', email:'demo@exacto.mx', rfc:'RAMW900101AB1',
+  regimen_fiscal:'626 - Régimen Simplificado de Confianza (RESICO)',
+  razon_social:'Estudio Creativo Digital SA de CV', telefono:'+52 993 123 4567', plan:'Profesional',
+};
+
+const REGIMENES=['605 - Sueldos y Salarios','612 - Personas Físicas con Actividades Empresariales y Profesionales',
+  '621 - Régimen de Incorporación Fiscal','625 - Régimen de Actividades Empresariales con ingresos a través de Plataformas Tecnológicas',
+  '626 - Régimen Simplificado de Confianza (RESICO)','601 - General de Ley Personas Morales'];
+
+/* ============================= ICONOS ============================= */
+const ICONS = {
+  panel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  factura:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5M9.5 8.5h2"/>',
+  reporte:'<path d="M4 20V10M12 20V4M20 20v-7"/>',
+  calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  chat:'<path d="M21 12a8 8 0 1 1-3.2-6.4L21 4l-1 4.5"/>',
+  enchufe:'<path d="M9 3v6M15 3v6M7 9h10v3a5 5 0 0 1-5 5 5 5 0 0 1-5-5V9zM12 17v4"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 21 7v10l-5-3.5"/>',
+};
+function icon(name, cls){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="${cls||''}">${ICONS[name]}</svg>`; }
+function logoMark(size){ size=size||32; return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M9 20.5L14.5 11L18 17.5L23 9.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="1.6" fill="white"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#7C3AED"/><stop offset="0.55" stop-color="#6366F1"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs></svg>`; }
+
+function money(v){ return '$'+Number(v||0).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+
+/* ============================= ESTADO Y RUTEO ============================= */
+let state = { autenticado:false, pantalla:'landing', ruta:'dashboard', tabFacturas:'emitida', filtroCfdi:'', busqueda:'', llamada:false };
+
+const NAV = [
+  {ruta:'dashboard', label:'Panel general', icon:'panel'},
+  {ruta:'facturas', label:'Facturas', icon:'factura'},
+  {ruta:'reportes', label:'Reportes', icon:'reporte'},
+  {ruta:'recordatorios', label:'Obligaciones fiscales', icon:'calendario'},
+  {ruta:'asesoria', label:'Asesoría', icon:'chat'},
+  {ruta:'integraciones', label:'Integraciones', icon:'enchufe'},
+];
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = state.autenticado ? shellHTML() : (state.pantalla==='login' ? loginHTML() : landingHTML());
+  bindEvents();
+}
+
+/* ---------- LANDING ---------- */
+function landingHTML(){
+  return `
+  <div class="landing">
+    <header class="land-nav">
+      <div class="brand">${logoMark(30)}<span class="brand-name" style="color:#111827;">eXacto</span></div>
+      <nav class="land-nav-links">
+        <a href="#servicios">Servicios</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#planes">Planes</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <button class="btn-primary" style="width:auto;padding:10px 20px;" id="btn-entrar-panel">Entrar al panel</button>
+    </header>
+
+    <section class="land-hero">
+      <div class="land-hero-copy">
+        <p class="eyebrow">DESPACHO CONTABLE · 100% DIGITAL · MÉXICO</p>
+        <h1 class="disp">Contabilidad digital, <span class="grad-text">accesible</span> y estratégica para negocios modernos.</h1>
+        <p class="land-lead">Servicios contables y fiscales 100% en línea. Paneles interactivos de control financiero,
+          cumplimiento fiscal automatizado y acompañamiento estratégico proactivo — diseñado para PYMEs digitales,
+          e-commerce, startups tecnológicos, freelancers y profesionales independientes.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-primary" style="width:auto;padding:12px 24px;" id="btn-comenzar-gratis">Comenzar gratis →</button>
+          <a href="#servicios" class="btn-secondary" style="width:auto;padding:11px 24px;text-decoration:none;display:inline-flex;">Ver servicios</a>
+        </div>
+        <p style="font-size:12px;color:#9CA3AF;margin-top:22px;">
+          🛡️ Cumplimiento SAT · CFDI 4.0 &nbsp;·&nbsp; 🔌 Alegra · QuickBooks · Contpaqi
+        </p>
+      </div>
+      <div class="land-hero-stats">
+        <div class="land-hero-art"></div>
+        <div class="land-stats-row">
+          <div class="stat-box"><p class="eyebrow">Clientes</p><p class="disp stat-num">+320</p></div>
+          <div class="stat-box"><p class="eyebrow">Uptime</p><p class="disp stat-num">99.9%</p></div>
+          <div class="stat-box"><p class="eyebrow">CFDI/mes</p><p class="disp stat-num">48k</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="land-section" id="servicios">
+      <p class="eyebrow">01 · SERVICIOS</p>
+      <h2 class="disp land-h2">Todo tu despacho, en un panel.</h2>
+      <div class="land-grid-2">
+        ${landCard('panel','Panel financiero interactivo','KPIs en tiempo real: ingresos, egresos, flujo de caja, IVA e ISR por pagar. Paneles interactivos estilo Power BI directo en tu cuenta.')}
+        ${landCard('factura','Carga y administración de documentos','Sube facturas, contratos y estados de cuenta. Administra tus CFDI de ingresos, egresos, nómina y pagos — emitidos y recibidos.')}
+        ${landCard('calendario','Recordatorios fiscales','Nunca pierdas una fecha del SAT: IVA, ISR, retenciones, DIOT, declaración anual — activados según tu régimen fiscal.')}
+        ${landCard('chat','Asesoría por chat y videollamada','Resuelve tus dudas fiscales al instante con tu asesora contable, por chat o videollamada agendada.')}
+        ${landCard('enchufe','Integraciones contables','Conecta Alegra, QuickBooks o Contpaqi y centraliza toda tu operación contable en un solo lugar.')}
+        ${landCard('reporte','Reportes exportables a Excel','Descarga tus facturas por tipo de CFDI en archivos .xlsx listos para tu contador o tu declaración.')}
+      </div>
+    </section>
+
+    <section class="land-section land-section-alt" id="como-funciona">
+      <p class="eyebrow">02 · CÓMO FUNCIONA</p>
+      <h2 class="disp land-h2">Tres pasos. Cero fricción.</h2>
+      <div class="land-grid-3 land-steps">
+        <div class="land-step"><p class="step-num">01</p><h3 class="disp">Abre tu cuenta</h3><p>Regístrate en 60 segundos con correo o Google. Completa tu RFC y régimen fiscal.</p></div>
+        <div class="land-step"><p class="step-num">02</p><h3 class="disp">Conecta tus datos</h3><p>Sube documentos o enlaza Alegra, QuickBooks y Contpaqi. Tu asesora hace el resto.</p></div>
+        <div class="land-step"><p class="step-num">03</p><h3 class="disp">Opera y escala</h3><p>Revisa tus KPIs, chatea con tu asesora, cumple con el SAT y enfócate en crecer.</p></div>
+      </div>
+    </section>
+
+    <section class="land-section" id="planes">
+      <p class="eyebrow">03 · PLANES</p>
+      <h2 class="disp land-h2">Un plan para cada etapa de tu negocio.</h2>
+      <div class="land-grid-3">
+        <div class="plan-card">
+          <p class="eyebrow">Freelance</p><p class="disp plan-price">$990<span>/mes</span></p>
+          <p class="plan-desc">Para profesionales independientes y freelancers.</p>
+          <ul class="plan-list"><li>Hasta 20 CFDI al mes</li><li>Panel financiero básico</li><li>Recordatorios fiscales</li><li>Chat de asesoría</li></ul>
+          <button class="btn-secondary" data-ir-login="1">Elegir plan</button>
+        </div>
+        <div class="plan-card plan-destacado">
+          <span class="plan-tag">Más elegido</span>
+          <p class="eyebrow">Profesional</p><p class="disp plan-price">$2,490<span>/mes</span></p>
+          <p class="plan-desc">Para PYMEs digitales y e-commerce en crecimiento.</p>
+          <ul class="plan-list"><li>CFDI ilimitados</li><li>Panel financiero + reportes Excel</li><li>Asesoría por chat y videollamada</li><li>2 integraciones contables</li></ul>
+          <button class="btn-primary" data-ir-login="1">Elegir plan</button>
+        </div>
+        <div class="plan-card">
+          <p class="eyebrow">Startup</p><p class="disp plan-price">$4,990<span>/mes</span></p>
+          <p class="plan-desc">Para startups tecnológicos con necesidad de escalabilidad.</p>
+          <ul class="plan-list"><li>CFDI ilimitados multi-empresa</li><li>Panel Power BI dedicado</li><li>Asesoría prioritaria</li><li>Integraciones ilimitadas</li></ul>
+          <button class="btn-secondary" data-ir-login="1">Elegir plan</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="land-footer" id="contacto">
+      <div class="brand">${logoMark(26)}<span class="brand-name">eXacto</span></div>
+      <p style="font-size:13px;color:rgba(255,255,255,.7);max-width:420px;">Contabilidad digital, accesible y estratégica para negocios modernos. Escríbenos a
+        <a href="mailto:hola@exacto.mx" style="color:#fff;text-decoration:underline;">hola@exacto.mx</a>.</p>
+      <p style="font-size:12px;color:rgba(255,255,255,.45);">© 2026 eXacto. Todos los derechos reservados.</p>
+    </footer>
+  </div>`;
+}
+function landCard(iconName, titulo, desc){
+  return `<div class="land-card">
+    <div class="land-card-icon">${icon(iconName)}</div>
+    <h3 class="disp" style="font-size:16px;font-weight:600;margin:14px 0 6px;">${titulo}</h3>
+    <p style="font-size:13.5px;color:var(--texto-sec);line-height:1.5;margin:0;">${desc}</p>
+  </div>`;
+}
+
+/* ---------- LOGIN ---------- */
+function loginHTML(){
+  return `
+  <div class="login-wrap">
+    <div class="login-hero">
+      <div class="brand">${logoMark(32)}<span class="brand-name">eXacto</span></div>
+      <div style="max-width:380px;">
+        <h1 class="disp" style="font-size:30px;font-weight:600;line-height:1.25;margin-bottom:14px;">Contabilidad digital, accesible y estratégica para negocios modernos.</h1>
+        <p style="color:rgba(255,255,255,.85);font-size:14px;line-height:1.6;">Cumplimiento fiscal automatizado, paneles interactivos y acompañamiento proactivo para PYMEs digitales, e-commerce, startups y freelancers.</p>
+      </div>
+      <p class="num" style="font-size:12px;color:rgba(255,255,255,.6);">RFC · CFDI · IVA · ISR · RESICO</p>
+    </div>
+    <div class="login-form">
+      <div class="login-card">
+        <button id="btn-volver-inicio" style="background:none;border:none;color:var(--texto-sec);font-size:13px;margin-bottom:18px;padding:0;display:flex;align-items:center;gap:5px;">← Volver al inicio</button>
+        <h2 class="disp" style="font-size:22px;font-weight:600;margin:0 0 4px;">Bienvenida de vuelta</h2>
+        <p style="color:var(--texto-sec);font-size:14px;margin:0 0 22px;">Ingresa a tu panel contable y fiscal.</p>
+        <label class="field"><span>Correo electrónico</span><input id="login-email" type="email" value="demo@exacto.mx"/></label>
+        <label class="field"><span>Contraseña</span><input id="login-pass" type="password" value="exacto2026"/></label>
+        <button class="btn-primary" id="btn-login">Iniciar sesión</button>
+        <div class="divider"><div class="line"></div>o<div class="line"></div></div>
+        <button class="btn-secondary" id="btn-google">Continuar con Google</button>
+        <p style="font-size:11px;color:#9CA3AF;text-align:center;margin-top:8px;">Inicio de sesión con Google simulado para esta demo (MVP).</p>
+        <p class="num" style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:18px;">Demo: demo@exacto.mx / exacto2026</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- SHELL ---------- */
+function shellHTML(){
+  return `
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-head">${logoMark(30)}<span class="disp" style="font-weight:700;font-size:17px;">eXacto</span></div>
+      <nav class="side-nav">
+        ${NAV.map(n=>`<button class="nav-item ${state.ruta===n.ruta?'active':''}" data-ruta="${n.ruta}">${icon(n.icon)}${n.label}</button>`).join('')}
+      </nav>
+      <div class="side-foot">
+        <button class="user-chip nav-item" style="padding:8px 10px;" data-ruta="perfil">
+          <div class="avatar">${perfil.nombre.charAt(0)}</div>
+          <div style="text-align:left;overflow:hidden;">
+            <p style="font-size:13.5px;font-weight:500;color:#111827;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${perfil.nombre}</p>
+            <p class="num" style="font-size:11.5px;color:#6B7280;margin:0;">${perfil.rfc}</p>
+          </div>
+        </button>
+        <button class="nav-item" id="btn-logout" style="color:#9CA3AF;font-weight:400;">Cerrar sesión</button>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar-mobile">${logoMark(26)}<span class="disp" style="font-weight:700;">eXacto</span></div>
+      <div class="content">${vistaHTML()}</div>
+    </div>
+  </div>
+  ${state.llamada?modalVideollamada():''}
+  `;
+}
+
+function vistaHTML(){
+  switch(state.ruta){
+    case 'facturas': return vistaFacturas();
+    case 'reportes': return vistaReportes();
+    case 'recordatorios': return vistaRecordatorios();
+    case 'asesoria': return vistaAsesoria();
+    case 'integraciones': return vistaIntegraciones();
+    case 'perfil': return vistaPerfil();
+    default: return vistaDashboard();
+  }
+}
+
+/* ---------- DASHBOARD ---------- */
+function vistaDashboard(){
+  const ultimo = historico[historico.length-1], anterior = historico[historico.length-2];
+  const variacion = anterior ? (((ultimo.ingresos-anterior.ingresos)/anterior.ingresos)*100).toFixed(1) : null;
+  const vigentes = facturas.filter(f=>f.estatus==='vigente');
+  const porTipo = ['ingreso','egreso','nomina','pago'].map(t=>({tipo:t, cantidad:vigentes.filter(f=>f.cfdi_tipo===t).length}));
+  const totalCfdi = porTipo.reduce((a,b)=>a+b.cantidad,0) || 1;
+
+  return `
+    <div style="margin-bottom:28px;">
+      <h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Hola, ${perfil.nombre.split(' ')[0]} 👋</h1>
+      <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Este es el panorama financiero y fiscal de tu negocio.</p>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:16px;">
+      <div class="card"><p class="kpi-label">Ingresos del mes</p><p class="num kpi-value">${money(ultimo.ingresos)}</p>
+        ${variacion!==null?`<span class="badge badge-morado" style="margin-top:8px;">${variacion>=0?'↑':'↓'} ${Math.abs(variacion)}% vs. mes anterior</span>`:''}</div>
+      <div class="card"><p class="kpi-label">Egresos del mes</p><p class="num kpi-value">${money(ultimo.egresos)}</p></div>
+      <div class="card"><p class="kpi-label">Utilidad estimada</p><p class="num kpi-value">${money(ultimo.utilidad)}</p></div>
+      <div class="card"><p class="kpi-label">ISR estimado</p><p class="num kpi-value">${money(ultimo.isr_estimado)}</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-bottom:16px;" class="grid">
+      <div class="card">
+        <h3 class="disp" style="margin:0 0 2px;font-size:15px;font-weight:600;">Ingresos vs. egresos</h3>
+        <p style="font-size:12px;color:var(--texto-sec);margin:0 0 14px;">Últimos ${historico.length} meses</p>
+        ${lineChartSVG(historico)}
+      </div>
+      <div class="card">
+        <h3 class="disp" style="margin:0 0 2px;font-size:15px;font-weight:600;">Facturas por CFDI</h3>
+        <p style="font-size:12px;color:var(--texto-sec);margin:0 0 10px;">Vigentes este periodo</p>
+        ${donutSVG(porTipo, totalCfdi)}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
+          ${porTipo.map(t=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4B5563;"><span class="badge-dot" style="background:${cfdiColor(t.tipo)}"></span>${CFDI_LABELS[t.tipo]}: <span class="num" style="font-weight:500;">${t.cantidad}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="disp" style="margin:0 0 2px;font-size:15px;font-weight:600;">IVA por periodo</h3>
+      <p style="font-size:12px;color:var(--texto-sec);margin:0 0 14px;">Trasladado vs. acreditable</p>
+      ${barChartSVG(historico)}
+    </div>
+    <style>.grid[style]{display:grid;}@media(max-width:900px){.grid[style*="2fr"]{grid-template-columns:1fr !important;}}</style>
+  `;
+}
+function cfdiColor(t){ return {ingreso:'#7C3AED',egreso:'#6366F1',nomina:'#06B6D4',pago:'#A78BFA'}[t]; }
+
+function lineChartSVG(data){
+  const w=520,h=220,pad=32;
+  const max=Math.max(...data.map(d=>d.ingresos))*1.15;
+  const x=i=>pad+(i*(w-2*pad)/(data.length-1));
+  const y=v=>h-pad-(v/max)*(h-2*pad);
+  const path=key=>data.map((d,i)=>`${i===0?'M':'L'}${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:220px;">
+    ${[0,1,2,3].map(i=>`<line x1="${pad}" y1="${pad+i*(h-2*pad)/3}" x2="${w-pad}" y2="${pad+i*(h-2*pad)/3}" stroke="#F3F4F6"/>`).join('')}
+    <path d="${path('ingresos')}" fill="none" stroke="#7C3AED" stroke-width="2.5"/>
+    <path d="${path('egresos')}" fill="none" stroke="#6366F1" stroke-width="2.5"/>
+    <path d="${path('utilidad')}" fill="none" stroke="#06B6D4" stroke-width="2.5" stroke-dasharray="4 3"/>
+    ${data.map((d,i)=>`<text x="${x(i)}" y="${h-8}" font-size="10" fill="#6B7280" text-anchor="middle">${d.periodo.slice(5)}</text>`).join('')}
+  </svg>
+  <div style="display:flex;gap:14px;font-size:12px;color:#4B5563;margin-top:6px;">
+    <span><span class="badge-dot" style="background:#7C3AED"></span> Ingresos</span>
+    <span><span class="badge-dot" style="background:#6366F1"></span> Egresos</span>
+    <span><span class="badge-dot" style="background:#06B6D4"></span> Utilidad</span>
+  </div>`;
+}
+function barChartSVG(data){
+  const w=760,h=200,pad=32,gap=10;
+  const max=Math.max(...data.map(d=>d.iva_trasladado))*1.2;
+  const bw=(w-2*pad)/data.length/2-gap/2;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:200px;">
+    ${data.map((d,i)=>{
+      const gx=pad+i*(w-2*pad)/data.length;
+      const h1=(d.iva_trasladado/max)*(h-2*pad), h2=(d.iva_acreditable/max)*(h-2*pad);
+      return `<rect x="${gx}" y="${h-pad-h1}" width="${bw}" height="${h1}" rx="4" fill="#7C3AED"/>
+        <rect x="${gx+bw+gap}" y="${h-pad-h2}" width="${bw}" height="${h2}" rx="4" fill="#06B6D4"/>
+        <text x="${gx+bw+gap/2}" y="${h-10}" font-size="10" fill="#6B7280" text-anchor="middle">${d.periodo.slice(5)}</text>`;
+    }).join('')}
+  </svg>
+  <div style="display:flex;gap:14px;font-size:12px;color:#4B5563;margin-top:6px;">
+    <span><span class="badge-dot" style="background:#7C3AED"></span> Trasladado</span>
+    <span><span class="badge-dot" style="background:#06B6D4"></span> Acreditable</span>
+  </div>`;
+}
+function donutSVG(porTipo, total){
+  const r=42,cx=90,cy=90,stroke=18; let acc=0;
+  const segs = porTipo.map(t=>{
+    const frac=t.cantidad/total, start=acc, end=acc+frac; acc=end;
+    return arcPath(cx,cy,r,start*360,end*360,cfdiColor(t.tipo));
+  }).join('');
+  return `<svg viewBox="0 0 180 180" style="width:100%;max-width:200px;height:auto;display:block;margin:0 auto;">${segs}<circle cx="${cx}" cy="${cy}" r="${r-stroke}" fill="#fff"/></svg>`;
+}
+function arcPath(cx,cy,r,startDeg,endDeg,color){
+  if(startDeg===endDeg) return '';
+  const s=polar(cx,cy,r,endDeg), e=polar(cx,cy,r,startDeg);
+  const large = endDeg-startDeg > 180 ? 1 : 0;
+  return `<path d="M${cx},${cy} L${e.x},${e.y} A${r},${r} 0 ${large} 0 ${s.x},${s.y} Z" fill="${color}" opacity="0.92"/>`;
+}
+function polar(cx,cy,r,deg){ const rad=(deg-90)*Math.PI/180; return {x:cx+r*Math.cos(rad), y:cy+r*Math.sin(rad)}; }
+
+/* ---------- FACTURAS ---------- */
+function vistaFacturas(){
+  let lista = facturas.filter(f=>f.tipo===state.tabFacturas);
+  if(state.filtroCfdi) lista = lista.filter(f=>f.cfdi_tipo===state.filtroCfdi);
+  if(state.busqueda) lista = lista.filter(f=>(f.folio+f.nombre_emisor+f.nombre_receptor+f.uuid_fiscal).toLowerCase().includes(state.busqueda.toLowerCase()));
+  lista = [...lista].sort((a,b)=>b.fecha_emision.localeCompare(a.fecha_emision));
+
+  return `
+    <div style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:12px;">
+      <div><h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Facturas</h1>
+      <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Administra tus CFDI emitidos y recibidos.</p></div>
+      <button class="btn-primary" style="width:auto;padding:10px 18px;" onclick="exportarExcel('${state.filtroCfdi}','${state.tabFacturas}')">Exportar a Excel</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+      <div class="tabs">
+        <button class="tab ${state.tabFacturas==='emitida'?'active':''}" data-tab="emitida">Emitidas</button>
+        <button class="tab ${state.tabFacturas==='recibida'?'active':''}" data-tab="recibida">Recibidas</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <select class="filter" id="filtro-cfdi">
+          <option value="">Todos los CFDI</option>
+          ${['ingreso','egreso','nomina','pago'].map(t=>`<option value="${t}" ${state.filtroCfdi===t?'selected':''}>${CFDI_LABELS[t]}</option>`).join('')}
+        </select>
+        <input class="filter" id="filtro-busqueda" placeholder="Buscar folio, RFC, UUID…" value="${state.busqueda}"/>
+      </div>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Folio</th><th>CFDI</th><th>${state.tabFacturas==='emitida'?'Receptor':'Emisor'}</th><th>Fecha</th><th>Total</th><th>Estatus</th></tr></thead>
+        <tbody>
+          ${lista.map(f=>`<tr>
+            <td class="num">${f.folio}</td>
+            <td><span class="badge ${CFDI_BADGE[f.cfdi_tipo]}">${CFDI_LABELS[f.cfdi_tipo]}</span></td>
+            <td>${state.tabFacturas==='emitida'?f.nombre_receptor:f.nombre_emisor}</td>
+            <td class="num">${f.fecha_emision}</td>
+            <td class="num" style="font-weight:500;">${money(f.total)}</td>
+            <td><span class="badge ${f.estatus==='vigente'?'badge-verde':'badge-rojo'}">${f.estatus==='vigente'?'Vigente':'Cancelada'}</span></td>
+          </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:24px;">Sin resultados para este filtro.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- REPORTES ---------- */
+function vistaReportes(){
+  const vigentes = facturas.filter(f=>f.estatus==='vigente');
+  const conteo = t => vigentes.filter(f=>f.cfdi_tipo===t).length;
+  const cards = [
+    {tipo:'ingreso', desc:'Facturas emitidas por venta de productos o servicios.', badge:'badge-morado'},
+    {tipo:'egreso', desc:'Notas de crédito y devoluciones sobre facturas recibidas.', badge:'badge-violeta'},
+    {tipo:'nomina', desc:'Comprobantes de pago de sueldos y honorarios asimilados.', badge:'badge-turquesa'},
+    {tipo:'pago', desc:'Complementos de pago (REP) de facturas diferidas (PPD).', badge:'badge-gris'},
+  ];
+  return `
+    <div style="margin-bottom:24px;"><h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Reportes</h1>
+    <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Exporta tus facturas a Excel, agrupadas por tipo de CFDI: ingresos, egresos, nómina y pagos.</p></div>
+    <div class="grid grid-2" style="margin-bottom:16px;">
+      ${cards.map(c=>`
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div><span class="badge ${c.badge}">CFDI · ${CFDI_LABELS[c.tipo]}</span><p style="font-size:13px;color:var(--texto-sec);margin-top:8px;max-width:260px;">${c.desc}</p></div>
+            <p class="num" style="font-size:20px;font-weight:600;">${conteo(c.tipo)}</p>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <button class="btn-secondary" style="flex:1;" onclick="exportarExcel('${c.tipo}','emitida')">Emitidas .xlsx</button>
+            <button class="btn-secondary" style="flex:1;" onclick="exportarExcel('${c.tipo}','recibida')">Recibidas .xlsx</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <div><h3 class="disp" style="margin:0;font-size:15px;font-weight:600;">Reporte completo</h3><p style="font-size:12px;color:var(--texto-sec);margin-top:4px;">Todas tus facturas emitidas y recibidas en un solo archivo.</p></div>
+      <button class="btn-primary" style="width:auto;padding:10px 18px;" onclick="exportarExcel('','')">Descargar todo</button>
+    </div>
+    <div class="card">
+      <h3 class="disp" style="margin:0 0 6px;font-size:15px;font-weight:600;">Paneles interactivos</h3>
+      <p style="font-size:13px;color:var(--texto-sec);max-width:520px;">Conecta tu Power BI o Google Data Studio para explorar estos mismos datos con paneles interactivos personalizados.</p>
+      <button class="nav-item" style="color:var(--morado);padding:0;width:auto;" data-ruta="integraciones">Configurar integración con Power BI →</button>
+    </div>
+  `;
+}
+
+function exportarExcel(cfdiTipo, tipo){
+  let rows = facturas;
+  if(cfdiTipo) rows = rows.filter(f=>f.cfdi_tipo===cfdiTipo);
+  if(tipo) rows = rows.filter(f=>f.tipo===tipo);
+  const data = rows.map(f=>({
+    Folio:f.folio, Tipo:f.tipo, 'Tipo CFDI':CFDI_LABELS[f.cfdi_tipo], 'UUID Fiscal':f.uuid_fiscal,
+    'RFC Emisor':f.rfc_emisor, 'Nombre Emisor':f.nombre_emisor, 'RFC Receptor':f.rfc_receptor, 'Nombre Receptor':f.nombre_receptor,
+    Subtotal:f.subtotal, IVA:f.iva, Total:f.total, Moneda:f.moneda, 'Método de pago':f.metodo_pago, 'Forma de pago':f.forma_pago,
+    Estatus:f.estatus, 'Fecha de emisión':f.fecha_emision,
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [{wch:10},{wch:10},{wch:12},{wch:38},{wch:16},{wch:28},{wch:16},{wch:28},{wch:12},{wch:12},{wch:12},{wch:8},{wch:14},{wch:16},{wch:12},{wch:14}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, (cfdiTipo?CFDI_LABELS[cfdiTipo]:'Todas').slice(0,31));
+  XLSX.writeFile(wb, `eXacto_${cfdiTipo?CFDI_LABELS[cfdiTipo]:'facturas'}${tipo?'_'+tipo+'s':''}.xlsx`);
+}
+
+/* ---------- RECORDATORIOS ---------- */
+function vistaRecordatorios(){
+  const diasPara = f => Math.ceil((new Date(f)-HOY)/86400000);
+  return `
+    <div style="margin-bottom:20px;"><h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Obligaciones fiscales</h1>
+    <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Recordatorios activados según tu régimen: <strong>${perfil.regimen_fiscal}</strong> <span class="num" style="color:#9CA3AF;">· RFC ${perfil.rfc}</span></p></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      ${obligaciones.map(o=>{
+        const dias=diasPara(o.fecha_limite);
+        const urgente = o.estatus==='pendiente' && dias<=7;
+        const estColor = o.estatus==='presentada'?'#ECFDF5':o.estatus==='vencida'?'#FEF2F2':'rgba(124,58,237,.1)';
+        const estIconColor = o.estatus==='presentada'?'#059669':o.estatus==='vencida'?'#DC2626':'#7C3AED';
+        return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div style="display:flex;gap:12px;align-items:start;min-width:240px;">
+            <div style="width:40px;height:40px;border-radius:12px;background:${estColor};color:${estIconColor};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div><p style="font-weight:500;margin:0;">${o.nombre}</p>
+              <p style="font-size:13px;color:var(--texto-sec);margin:2px 0 0;">${o.descripcion}</p>
+              <p style="font-size:11px;color:#9CA3AF;margin:4px 0 0;">${o.periodicidad} · ${o.regimen_aplicable}</p></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="text-align:right;">
+              <p style="font-size:11px;color:#9CA3AF;margin:0;">Fecha límite</p>
+              <p class="num" style="font-size:13px;font-weight:500;margin:2px 0 0;">${o.fecha_limite}</p>
+              ${o.estatus==='pendiente'?`<p style="font-size:11px;margin:2px 0 0;color:${urgente?'#EF4444':'#9CA3AF'};font-weight:${urgente?'500':'400'};">${dias>=0?`Vence en ${dias} días`:'Vencida'}</p>`:''}
+            </div>
+            <select class="filter" data-obligacion="${o.id}">
+              <option value="pendiente" ${o.estatus==='pendiente'?'selected':''}>Pendiente</option>
+              <option value="presentada" ${o.estatus==='presentada'?'selected':''}>Presentada</option>
+              <option value="vencida" ${o.estatus==='vencida'?'selected':''}>Vencida</option>
+            </select>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ---------- ASESORIA ---------- */
+function vistaAsesoria(){
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div><h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Asesoría contable y fiscal</h1>
+      <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Escríbele a tu asesora o agenda una videollamada.</p></div>
+      <button class="btn-primary" style="width:auto;padding:10px 18px;display:flex;align-items:center;gap:8px;" id="btn-videollamada">${icon('video')} Iniciar videollamada</button>
+    </div>
+    <div class="chat-window">
+      <div class="chat-head">
+        <div class="avatar" style="width:36px;height:36px;">A</div>
+        <div><p style="font-size:13.5px;font-weight:500;margin:0;">Ana, tu asesora fiscal</p>
+        <p style="font-size:11.5px;color:#059669;margin:0;display:flex;align-items:center;gap:5px;"><span class="badge-dot" style="background:#22C55E;"></span> En línea</p></div>
+      </div>
+      <div class="chat-body" id="chat-body">
+        ${mensajes.map(m=>`<div class="bubble ${m.autor}">${m.texto}</div>`).join('')}
+      </div>
+      <form class="chat-input" id="chat-form">
+        <input id="chat-texto" placeholder="Escribe tu mensaje…" autocomplete="off"/>
+        <button class="btn-primary" style="width:auto;padding:10px 20px;">Enviar</button>
+      </form>
+    </div>
+  `;
+}
+function modalVideollamada(){
+  return `<div class="modal-bg" id="modal-bg"><div class="modal">
+    <div style="width:64px;height:64px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#7C3AED,#6366F1 55%,#06B6D4);color:#fff;display:flex;align-items:center;justify-content:center;">${icon('video','')}</div>
+    <h3 class="disp" style="font-size:17px;font-weight:600;margin:0;">Videollamada simulada</h3>
+    <p style="font-size:13.5px;color:var(--texto-sec);margin:10px 0 0;">En esta demo (MVP) la videollamada es una simulación visual. En producción se integrará con un proveedor real de videoconferencia.</p>
+    <button class="btn-primary" id="btn-cerrar-llamada" style="margin-top:20px;">Cerrar</button>
+  </div></div>`;
+}
+
+/* ---------- INTEGRACIONES ---------- */
+function vistaIntegraciones(){
+  return `
+    <div style="margin-bottom:20px;"><h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Integraciones</h1>
+    <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Conecta eXacto con tu software contable y de análisis favorito.</p>
+    <span class="amber-box" style="display:inline-block;margin-top:10px;">Las integraciones están simuladas en esta versión MVP — no se realiza una conexión real con estos proveedores.</span></div>
+    <div class="grid grid-2">
+      ${integraciones.map((i,idx)=>`
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-family:'Space Grotesk',sans-serif;background:${i.color};">${i.nombre.charAt(0)}</div>
+            <span class="badge ${i.conectado?'badge-turquesa':'badge-gris'}">${i.conectado?'Conectado':'Desconectado'}</span>
+          </div>
+          <h3 class="disp" style="font-size:15px;font-weight:600;margin:12px 0 2px;">${i.nombre}</h3>
+          <p style="font-size:13px;color:var(--texto-sec);margin:0;">${i.desc}</p>
+          ${i.conectado&&i.ultima_sincronizacion?`<p class="num" style="font-size:11px;color:#9CA3AF;margin-top:8px;">Última sincronización: ${i.ultima_sincronizacion}</p>`:''}
+          <button class="${i.conectado?'btn-secondary':'btn-primary'}" style="margin-top:14px;" data-toggle-int="${idx}">${i.conectado?'Desconectar':'Conectar'}</button>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+/* ---------- PERFIL ---------- */
+function vistaPerfil(){
+  return `
+    <div style="max-width:640px;">
+      <div style="margin-bottom:20px;"><h1 class="disp" style="font-size:24px;font-weight:600;margin:0;">Tu perfil</h1>
+      <p style="color:var(--texto-sec);font-size:14px;margin-top:4px;">Mantén tu RFC y régimen fiscal al día: son los datos que usamos para activar tus recordatorios de obligaciones.</p></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+          <div class="avatar" style="width:56px;height:56px;font-size:20px;">${perfil.nombre.charAt(0)}</div>
+          <div><p class="disp" style="font-weight:600;margin:0;">${perfil.nombre}</p>
+          <p style="font-size:13.5px;color:var(--texto-sec);margin:2px 0 0;">${perfil.email}</p>
+          <span class="badge badge-morado" style="margin-top:4px;">Plan ${perfil.plan}</span></div>
+        </div>
+        <div id="perfil-msg"></div>
+        <form id="form-perfil" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <label class="field" style="grid-column:1/-1;"><span>Nombre completo</span><input id="p-nombre" value="${perfil.nombre}"/></label>
+          <label class="field"><span>RFC</span><input id="p-rfc" class="num" style="text-transform:uppercase;" value="${perfil.rfc}"/></label>
+          <label class="field"><span>Régimen fiscal</span><select id="p-regimen">
+            ${REGIMENES.map(r=>`<option value="${r}" ${perfil.regimen_fiscal===r?'selected':''}>${r}</option>`).join('')}
+          </select></label>
+          <label class="field" style="grid-column:1/-1;"><span>Razón social</span><input id="p-razon" value="${perfil.razon_social}"/></label>
+          <label class="field"><span>Teléfono</span><input id="p-telefono" value="${perfil.telefono}"/></label>
+          <button class="btn-primary" style="grid-column:1/-1;">Guardar cambios</button>
+        </form>
+      </div>
+      <div class="card" style="margin-top:16px;font-size:13px;color:var(--texto-sec);">
+        Con base en tu régimen fiscal, eXacto activa automáticamente los recordatorios de obligaciones correspondientes
+        (ISR, IVA, retenciones, DIOT, declaración anual) en la sección <button class="nav-item" style="display:inline;color:var(--morado);padding:0;width:auto;" data-ruta="recordatorios">Obligaciones fiscales</button>.
+      </div>
+    </div>
+  `;
+}
+
+/* ============================= EVENTOS ============================= */
+function bindEvents(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+
+  if(!state.autenticado){
+    $('#btn-login') && $('#btn-login').addEventListener('click', ()=>{ state.autenticado=true; state.ruta='dashboard'; render(); });
+    $('#btn-google') && $('#btn-google').addEventListener('click', ()=>{ state.autenticado=true; state.ruta='dashboard'; render(); });
+    $('#btn-entrar-panel') && $('#btn-entrar-panel').addEventListener('click', ()=>{ state.pantalla='login'; render(); window.scrollTo(0,0); });
+    $('#btn-comenzar-gratis') && $('#btn-comenzar-gratis').addEventListener('click', ()=>{ state.pantalla='login'; render(); window.scrollTo(0,0); });
+    $('#btn-volver-inicio') && $('#btn-volver-inicio').addEventListener('click', ()=>{ state.pantalla='landing'; render(); });
+    $$('[data-ir-login]').forEach(el=>el.addEventListener('click', ()=>{ state.pantalla='login'; render(); window.scrollTo(0,0); }));
+    return;
+  }
+
+  $$('[data-ruta]').forEach(el=>el.addEventListener('click', ()=>{ state.ruta = el.getAttribute('data-ruta'); state.filtroCfdi=''; state.busqueda=''; render(); }));
+  $('#btn-logout') && $('#btn-logout').addEventListener('click', ()=>{ state.autenticado=false; state.pantalla='landing'; render(); });
+
+  $$('[data-tab]').forEach(el=>el.addEventListener('click', ()=>{ state.tabFacturas=el.getAttribute('data-tab'); render(); }));
+  $('#filtro-cfdi') && $('#filtro-cfdi').addEventListener('change', e=>{ state.filtroCfdi=e.target.value; render(); });
+  $('#filtro-busqueda') && $('#filtro-busqueda').addEventListener('input', e=>{ state.busqueda=e.target.value; render(); });
+
+  $$('[data-obligacion]').forEach(el=>el.addEventListener('change', e=>{
+    const o = obligaciones.find(x=>x.id===el.getAttribute('data-obligacion'));
+    if(o) o.estatus = e.target.value;
+    render();
+  }));
+
+  $$('[data-toggle-int]').forEach(el=>el.addEventListener('click', ()=>{
+    const i = integraciones[+el.getAttribute('data-toggle-int')];
+    i.conectado = !i.conectado;
+    i.ultima_sincronizacion = i.conectado ? fechaHaceDias(0) : i.ultima_sincronizacion;
+    render();
+  }));
+
+  $('#chat-form') && $('#chat-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    const input = $('#chat-texto');
+    const texto = input.value.trim();
+    if(!texto) return;
+    mensajes.push({id:'m'+mensajes.length, autor:'usuario', texto});
+    const respuestas=['Gracias por tu mensaje, lo reviso y te confirmo en breve.','Entendido. ¿Quieres que lo agendemos en la próxima videollamada de asesoría?','Perfecto, ya quedó anotado en tu expediente fiscal.'];
+    mensajes.push({id:'m'+mensajes.length, autor:'asesor', texto:respuestas[Math.floor(Math.random()*respuestas.length)]});
+    render();
+    setTimeout(()=>{ const b=document.getElementById('chat-body'); if(b) b.scrollTop=b.scrollHeight; },0);
+  });
+
+  $('#btn-videollamada') && $('#btn-videollamada').addEventListener('click', ()=>{ state.llamada=true; render(); });
+  $('#btn-cerrar-llamada') && $('#btn-cerrar-llamada').addEventListener('click', ()=>{ state.llamada=false; render(); });
+  $('#modal-bg') && $('#modal-bg').addEventListener('click', e=>{ if(e.target.id==='modal-bg'){ state.llamada=false; render(); } });
+
+  $('#form-perfil') && $('#form-perfil').addEventListener('submit', e=>{
+    e.preventDefault();
+    perfil.nombre = $('#p-nombre').value; perfil.rfc = $('#p-rfc').value.toUpperCase();
+    perfil.regimen_fiscal = $('#p-regimen').value; perfil.razon_social = $('#p-razon').value; perfil.telefono = $('#p-telefono').value;
+    render();
+    document.getElementById('perfil-msg').innerHTML = '<div style="font-size:13px;color:#059669;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:8px 12px;margin-bottom:14px;">Perfil actualizado correctamente.</div>';
+  });
+
+  const chatBody = document.getElementById('chat-body');
+  if(chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+render();
+</script>
+</body>
+</html>
